@@ -2,21 +2,17 @@ import { jobService } from '@/lib/jobService';
 import JobCard from '@/components/JobCard';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { isClosedJob, SITE_ORIGIN } from '@/lib/jobSeo';
+
+export const metadata = { alternates: { canonical: SITE_ORIGIN } };
 
 export const revalidate = 0; // Disable cache for now
 
 export default async function Home() {
   let jobs = await jobService.getAll();
 
-  // Filter expired (Include the entire deadline day)
   const now = new Date();
-  now.setHours(0, 0, 0, 0); // Start of today
-  jobs = jobs.filter(job => {
-    const deadline = new Date(job.deadline);
-    // If it's just a date (YYYY-MM-DD), it defaults to 00:00:00.
-    // We want to keep it if it's >= today's start.
-    return deadline >= now;
-  });
+  jobs = jobs.filter(job => job.deadline && !isClosedJob(job, now));
 
   // Sort latest
   jobs.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());

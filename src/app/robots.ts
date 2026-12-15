@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
             allow: '/',
             disallow: '/admin/',
         },
-        sitemap: 'https://myjobguide.co.in/sitemap.xml',
+        sitemap: 'https://www.myjobguide.co.in/sitemap.xml',
     };
 }

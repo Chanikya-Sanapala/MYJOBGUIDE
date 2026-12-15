@@ -1,5 +1,8 @@
 import { jobService } from '@/lib/jobService';
 import JobCard from '@/components/JobCard';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { CATEGORIES, isClosedJob, SITE_ORIGIN } from '@/lib/jobSeo';
 
 export const revalidate = 0;
 
@@ -7,17 +10,32 @@ interface Props {
     params: Promise<{ category: string }>;
 }
 
+function getCategory(value: string) {
+    let category: string;
+    try { category = decodeURIComponent(value); } catch { notFound(); }
+    if (!CATEGORIES.some(name => name === category)) notFound();
+    return category;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const category = getCategory((await params).category);
+    return {
+        title: `${category} - MyJobGuide`,
+        description: `Browse verified ${category.toLowerCase()} and official application links on MyJobGuide.`,
+        alternates: { canonical: `${SITE_ORIGIN}/category/${encodeURIComponent(category)}` },
+    };
+}
+
 export default async function CategoryPage({ params }: Props) {
     const { category } = await params;
-    // Decode the category, ensuring %20 becomes space
-    const decodedCategory = decodeURIComponent(category);
+    const decodedCategory = getCategory(category);
 
     let jobs = await jobService.getAll();
 
     // Filter by category and active
     const now = new Date();
     jobs = jobs.filter(job =>
-        job.category === decodedCategory && new Date(job.deadline) >= now
+        job.category === decodedCategory && job.deadline && !isClosedJob(job, now)
     );
 
     // Sort latest
