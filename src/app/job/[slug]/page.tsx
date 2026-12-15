@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { formatDate } from '@/lib/formatDate';
 import type { Metadata } from 'next';
 import { marked } from 'marked';
+import { buildJobPosting, isClosedJob, jobUrl, jsonLdText } from '@/lib/jobSeo';
 
 export const revalidate = 0;
 
@@ -29,11 +30,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
         title,
         description,
+        alternates: { canonical: jobUrl(slug) },
+        ...(isClosedJob(job) ? { robots: { index: false, follow: true } } : {}),
         openGraph: {
             title,
             description,
             type: 'article',
-            url: `https://myjobguide.co.in/job/${slug}`,
+            url: jobUrl(slug),
         },
         twitter: {
             card: 'summary_large_image',
@@ -51,53 +54,12 @@ export default async function JobPage({ params }: Props) {
         notFound();
     }
 
-    // JSON-LD Schema for JobPosting
-    const jsonLd: any = {
-        '@context': 'https://schema.org',
-        '@type': 'JobPosting',
-        title: job.title,
-        description: job.description,
-        datePosted: job.createdAt,
-        validThrough: job.deadline,
-        employmentType: 'FULL_TIME',
-        hiringOrganization: {
-            '@type': 'Organization',
-            name: 'MyJobGuide',
-            sameAs: 'https://myjobguide.co.in'
-        },
-        jobLocation: {
-            '@type': 'Place',
-            address: {
-                '@type': 'PostalAddress',
-                streetAddress: job.streetAddress,
-                addressLocality: job.addressLocality,
-                addressRegion: job.addressRegion,
-                postalCode: job.postalCode,
-                addressCountry: job.addressCountry || 'IN'
-            }
-        },
-        url: `https://myjobguide.co.in/job/${slug}`
-    };
-
-    if (job.jobLocationType === 'Remote') {
-        jsonLd.jobLocationType = 'TELECOMMUTE';
-    }
-
-    if (job.salaryMin || job.salaryMax) {
-        jsonLd.baseSalary = {
-            '@type': 'MonetaryAmount',
-            currency: job.salaryCurrency || 'INR',
-            value: {
-                '@type': 'QuantitativeValue',
-                minValue: job.salaryMin,
-                maxValue: job.salaryMax,
-                unitText: 'YEAR' // Default assumption, helpful for Rich Snippets
-            }
-        };
-    }
-
     // Prepare sections and Table of Contents
     const sections = Array.isArray((job as { sections?: any }).sections) ? ((job as any).sections as unknown as JobSection[]) : [];
+    const richDescription = [marked.parse(job.content).toString(), ...sections.map(section =>
+        marked.parse(section.content).toString())].filter(Boolean).join('\n');
+    const jsonLd = buildJobPosting(job, richDescription);
+    const closed = isClosedJob(job);
     const toc = sections.map((s, i) => ({
         text: s.title,
         id: `section-${i}`
@@ -106,10 +68,10 @@ export default async function JobPage({ params }: Props) {
     return (
         <div className="bg-white min-h-screen pb-20">
             {/* Schema.org JobPosting Markup */}
-            <script
+            {jsonLd && <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+                dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }}
+            />}
             {/* Header / Title Section */}
             <div className="bg-gray-900 text-white py-16">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -120,7 +82,7 @@ export default async function JobPage({ params }: Props) {
                         <span className="bg-indigo-600 text-white px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase">
                             {job.category}
                         </span>
-                        {new Date(job.deadline) < new Date() && (
+                        {closed && (
                             <span className="bg-red-600 text-white px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase">Expired</span>
                         )}
                     </div>
