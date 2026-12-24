@@ -56,12 +56,12 @@ export default async function Home() {
 
       {/* Latest Jobs Grid */}
       <div className="mb-20">
-        <div className="flex justify-between items-end mb-10">
+        <div className="flex flex-wrap gap-4 justify-between items-end mb-10">
           <div>
             <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-2">Latest Opportunities</h2>
             <p className="text-gray-500 font-medium text-lg">Recently posted jobs across various sectors</p>
           </div>
-          <Link href="/category/Government Jobs" className="hidden sm:flex text-indigo-600 font-bold hover:text-indigo-800 items-center gap-1 group">
+          <Link href="/jobs" className="flex text-indigo-600 font-bold hover:text-indigo-800 items-center gap-1 group">
             Explore All <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
