@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { formatDate } from '@/lib/formatDate';
 import type { Metadata } from 'next';
 import { marked } from 'marked';
-import { buildJobPosting, isClosedJob, jobUrl, jsonLdText } from '@/lib/jobSeo';
+import { buildJobPosting, formatJobDeadline, isClosedJob, jobUrl, jsonLdText } from '@/lib/jobSeo';
 
 export const revalidate = 0;
 
@@ -94,7 +94,7 @@ export default async function JobPage({ params }: Props) {
                         </div>
                         <div className="flex items-center gap-2">
                             <Calendar size={18} />
-                            <span>Deadline: {formatDate(job.deadline)}</span>
+                            <span>Deadline: {formatJobDeadline(job)}</span>
                         </div>
                     </div>
                 </div>

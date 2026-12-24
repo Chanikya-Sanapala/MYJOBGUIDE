@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { Calendar, Tag, ArrowRight } from 'lucide-react';
 import { JobPost } from '@/lib/jobService';
-import { formatDate } from '@/lib/formatDate';
+import { formatJobDeadline, isClosedJob } from '@/lib/jobSeo';
 
 export default function JobCard({ job }: { job: JobPost }) {
-    const isExpired = new Date(job.deadline) < new Date();
+    const isExpired = isClosedJob(job);
 
     return (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition duration-300 overflow-hidden flex flex-col h-full group">
@@ -34,7 +34,7 @@ export default function JobCard({ job }: { job: JobPost }) {
             <div className="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-between items-center">
                 <div className="flex items-center text-gray-500 text-xs gap-1">
                     <Calendar size={14} />
-                    <span>Deadline: {formatDate(job.deadline)}</span>
+                    <span>Deadline: {formatJobDeadline(job)}</span>
                 </div>
 
                 <Link

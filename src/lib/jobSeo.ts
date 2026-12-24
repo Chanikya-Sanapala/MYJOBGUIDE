@@ -38,6 +38,28 @@ export function verifiedDeadline(job: JobDate): string | undefined {
     return undefined;
 }
 
+// Public deadlines are calendar dates in India, independent of server/browser timezone.
+export function formatJobDeadline(job: JobDate): string {
+    const deadline = verifiedDeadline(job);
+    if (!deadline) return 'See official notice';
+    if (deadline.length === 10) {
+        const [year, month, day] = deadline.split('-');
+        return `${day}/${month}/${year.slice(-2)}`;
+    }
+    const cutoff = new Date(deadline);
+    const timeZone = 'Asia/Kolkata';
+    // A midnight cutoff means the preceding calendar day is the last day to apply.
+    const time = new Intl.DateTimeFormat('en-GB', {
+        timeZone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit',
+    }).format(cutoff);
+    const lastDay = time === '00:00:00' && cutoff.getUTCMilliseconds() === 0
+        ? new Date(cutoff.getTime() - 1)
+        : cutoff;
+    return new Intl.DateTimeFormat('en-GB', {
+        timeZone, day: '2-digit', month: '2-digit', year: '2-digit',
+    }).format(lastDay);
+}
+
 export function isClosedJob(job: JobDate, now = new Date()) {
     const deadline = verifiedDeadline(job);
     if (!deadline) return false;

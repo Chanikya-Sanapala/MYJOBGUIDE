@@ -13,6 +13,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return [
         { url: SITE_ORIGIN },
         { url: `${SITE_ORIGIN}/contact` },
+        { url: `${SITE_ORIGIN}/jobs` },
+        { url: `${SITE_ORIGIN}/privacy-policy` },
+        { url: `${SITE_ORIGIN}/terms-of-service` },
         { url: `${SITE_ORIGIN}/disclaimer` },
         ...CATEGORIES.map(category => ({
             url: `${SITE_ORIGIN}/category/${encodeURIComponent(category)}`,
