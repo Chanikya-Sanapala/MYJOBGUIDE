@@ -1,11 +1,12 @@
 import { jobService } from '@/lib/jobService';
 import { notFound } from 'next/navigation';
-import { Calendar, ExternalLink, ArrowLeft, FileText } from 'lucide-react';
+import { Calendar, ArrowLeft, FileText } from 'lucide-react';
 import Link from 'next/link';
 import { formatDate } from '@/lib/formatDate';
 import type { Metadata } from 'next';
 import { marked } from 'marked';
 import { buildJobPosting, formatJobDeadline, isClosedJob, jobUrl, jsonLdText } from '@/lib/jobSeo';
+import ApplyJobLink from '@/components/ApplyJobLink';
 
 export const revalidate = 0;
 
@@ -149,14 +150,7 @@ export default async function JobPage({ params }: Props) {
                                 <h3 className="font-bold text-gray-900 mb-2">Ready to Apply?</h3>
                                 <p className="text-gray-500 text-sm mb-6">Continue to the official website to submit your application.</p>
 
-                                <a
-                                    href={job.applyLink}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="block w-full bg-indigo-600 text-white text-center font-bold py-3 rounded-xl hover:bg-indigo-700 transition shadow-md hover:shadow-lg flex justify-center items-center gap-2"
-                                >
-                                    Apply Now <ExternalLink size={18} />
-                                </a>
+                                <ApplyJobLink href={job.applyLink} slug={job.slug} category={job.category} />
                             </div>
 
                             {/* Notification PDF Card (Conditional) */}

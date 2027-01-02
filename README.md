@@ -36,5 +36,11 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Apply click analytics
+
+With Google Analytics configured through `NEXT_PUBLIC_GA_MEASUREMENT_ID`, using the **Apply Now** link on a job detail page records an `apply_click` event with `job_slug` and `job_category`. The link keeps its original destination and new-tab behavior even if Analytics is unavailable. No applicant details or application-link query parameters are added to the event. View the event under Reports → Events; register the two parameters as event-scoped custom dimensions for per-job and category breakdowns. Count this event as an intent to apply, not a completed application. General `click` events are separate and should not be added to `apply_click` totals. New data starts once the feature is deployed; old clicks are not backfilled.
+
+Run the regression tests with Node.js 24: `node --test tests/*.test.mjs`.
+
 ---
 © 2026 MyJobGuide. Your Path to Every Job.
